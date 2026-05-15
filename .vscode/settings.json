@@ -1,0 +1,5 @@
+{
+    "omnisharp.monoPath": "/opt/homebrew/bin/mono",
+    "omnisharp.dotnetPath": "/opt/homebrew/bin/dotnet",
+    "omnisharp.useModernNet": false
+}
