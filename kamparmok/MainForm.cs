@@ -7,11 +7,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-//inlcude library
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Numerics;
-//using NPOI.SS.Formula.Functions;
 
 namespace kamparmok
 {
@@ -24,12 +22,12 @@ namespace kamparmok
         int count_all_column; // количество столбцов
 
         double[,] PirsonTable = new double[6, 10] {
-            { 6.6, 9.2, 11.3, 13.3, 15.1, 16.8, 18.5, 20.1, 21.7, 23.2 }, //0.01
-            { 5.0, 7.4, 9.4, 11.1, 12.8, 14.4, 16.0, 17.5, 19.0, 20.5 }, //0.025
-            { 3.8, 6.0, 7.8, 9.5, 11.1, 12.6, 14.1, 15.5, 16.9, 18.3 }, //0.05
-            { 0.0039, 0.103, 0.352, 0.711, 1.15, 1.64, 2.17, 2.73, 3.33, 3.94 }, //0.095 
-            { 0.00098, 0.051, 0.216, 0.484, 0.831, 1.24, 1.69, 2.18, 2.70, 3.25 }, //0.0975
-            { 0.00016, 0.020, 0.115, 0.297, 0.554, 0.872, 1.24, 1.65, 2.09, 2.56 }  //0.099
+            { 6.6, 9.2, 11.3, 13.3, 15.1, 16.8, 18.5, 20.1, 21.7, 23.2 }, // 0.01
+            { 5.0, 7.4, 9.4, 11.1, 12.8, 14.4, 16.0, 17.5, 19.0, 20.5 }, // 0.025
+            { 3.8, 6.0, 7.8, 9.5, 11.1, 12.6, 14.1, 15.5, 16.9, 18.3 }, // 0.05
+            { 0.0039, 0.103, 0.352, 0.711, 1.15, 1.64, 2.17, 2.73, 3.33, 3.94 }, // 0.095 
+            { 0.00098, 0.051, 0.216, 0.484, 0.831, 1.24, 1.69, 2.18, 2.70, 3.25 }, // 0.0975
+            { 0.00016, 0.020, 0.115, 0.297, 0.554, 0.872, 1.24, 1.65, 2.09, 2.56 }  // 0.099
         };
 
         double min, max; //минимум и максимум
@@ -54,12 +52,8 @@ namespace kamparmok
             InitializeComponent();
         }
 
-        //////////////////////////////////////////////////////////////////////////////////////////////////////
-        ///////////////////////////////////ФУНКЦИИ////////////////////////////////////////////////////////////
-        //////////////////////////////////////////////////////////////////////////////////////////////////////
-
-        //функция для подсчета факториала
-        BigInteger factorial(int value)
+        // Функция для подсчета факториала
+        BigInteger Factorial(int value)
         {
             BigInteger result = new BigInteger(1);
             if (value == 1 || value == 0) return result;
@@ -70,31 +64,23 @@ namespace kamparmok
             return result;
         }
 
-        //критери Пирсона
+        // Критерий Пирсона
         double Pirson(int k)
         {
-            double[] t01 = new double[] {2.706,4.605,6.251,7.779,9.236,10.645,12.017,13.362,14.684,15.987,17.275,18.549,19.812,21.064,22.307,23.542,24.769,25.989,27.204,
-                                            28.412,29.615,30.813,32.007,33.196,34.382,35.563,36.741,37.916,39.087,40.256 };
+            double[] t01 = new double[]
+            {
+                2.706,  4.605,  6.251,  7.779,  9.236,
+                10.645, 12.017, 13.362, 14.684, 15.987,
+                17.275, 18.549, 19.812, 21.064, 22.307,
+                23.542, 24.769, 25.989, 27.204, 28.412,
+                29.615, 30.813, 32.007, 33.196, 34.382,
+                35.563, 36.741, 37.916, 39.087, 40.256
+            };
             return t01[k - 1];
         }
 
-        // Очистка таблиц
-        private void clear_table(bool clear_result_table = true, bool clear_input_table = true)
-        {
-            if (clear_input_table)
-            {
-                fInput_table.Rows.Clear();
-                fInput_table.Columns.Clear();
-            }
-            if (clear_result_table)
-            {
-                fResult_table.Rows.Clear();
-                fResult_table.Columns.Clear();
-            }
-        }
-
         //Функция проверки строки на лишние символы
-        private bool check_row(ref string row)
+        private bool CheckRow(ref string row)
         {
             // Допустимые символы в файле
             char[] possible_char = new char[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-', ',', ';' };
@@ -131,18 +117,18 @@ namespace kamparmok
         }
 
         //функция для поиска различных вспомогательных данных
-        void Calculate_main()
+        void CalculateMain()
         {
             try
             {
-                max = Convert.ToDouble(fInput_table[0, 0].Value); //минимальное значение в таблице
-                min = Convert.ToDouble(fInput_table[0, 0].Value); //максимальное значение в таблице
+                max = Convert.ToDouble(fInput_table[0, 0].Value); // максимальное значение в таблице
+                min = Convert.ToDouble(fInput_table[0, 0].Value); // минимальное значение в таблице
             }
             catch
             {
                 MessageBox.Show("Для начала откройте файл!");
             }
-            for (int i = 0; i < count_all_rows; ++i) //поиск мниимального и максимального значения
+            for (int i = 0; i < count_all_rows; ++i) //поиск минимального и максимального значения
             {
                 for (int j = 0; j < count_all_column; ++j)
                 {
@@ -180,7 +166,7 @@ namespace kamparmok
         }
 
         // Очистка таблиц
-        private void clear_table()
+        private void ClearTable()
         {
             fInput_table.Rows.Clear();
             fInput_table.Columns.Clear();
@@ -189,16 +175,12 @@ namespace kamparmok
             fResult_table.Columns.Clear();
         }
 
-        //////////////////////////////////////////////////////////////////////////////////////////////////////
-        ///////////////////////////////////КОНЕЦ ФУНКЦИЙ//////////////////////////////////////////////////////
-        //////////////////////////////////////////////////////////////////////////////////////////////////////
-
         //открытия файла
         private void fOpen_File_Click(object sender, EventArgs e)
         {
             try
             {
-                clear_table();
+                ClearTable();
                 countOfRow = 0;
                 OpenFileDialog openFileDialog = new OpenFileDialog();
                 openFileDialog.Filter = ".CSV файлы (*.csv)|*.csv|All files(*.*)|*.*";
@@ -224,23 +206,22 @@ namespace kamparmok
                         count_all_rows = all_rows.Length;
                         count_all_column = columnReg / count_all_rows + 1;
 
-                        // Создание стобцов     тут норм
+                        // Создание столбцов
                         for (int i = 0; i < count_all_column; ++i)
                         {
                             fInput_table.Columns.Add("", "");
                         }
 
-                        //построчное создание и заполнение строк с разделителями
+                        // Построчное создание и заполнение строк с разделителями
                         for (int i = 0; i < count_all_rows; ++i)
                         {
-                            if (check_row(ref all_rows[i]))
+                            if (CheckRow(ref all_rows[i]))
                             {
                                 fInput_table.Rows.Add(all_rows[i].Split(separator));
                             }
                         }
 
                         count_all_rows = all_rows.Length - countOfRow;
-                        //count_all_column = columnReg / count_all_rows + 1;
                     }
                 }
                 openFileDialog.Dispose();
@@ -268,7 +249,7 @@ namespace kamparmok
             {
                 fResult_table.Rows.Clear();
                 fResult_table.Columns.Clear();
-                Calculate_main();
+                CalculateMain();
                 double M = 0;
                 int CountOfCell = count_all_column * count_all_rows;
 
@@ -290,7 +271,7 @@ namespace kamparmok
                 fResult_table.Columns.Add("", "");//4
                 for (int i = 0; i < numberOfIntervals; i++)
                 {
-                    P1 = factorial(CountOfCell) / (factorial(i) * factorial(CountOfCell - i));
+                    P1 = Factorial(CountOfCell) / (Factorial(i) * Factorial(CountOfCell - i));
                     P = (double)(P1) * Math.Pow(p, i) * Math.Pow(q, CountOfCell - i);
                     fResult_table[2, i].Value = Math.Round(P, 4);
                 }
@@ -298,7 +279,11 @@ namespace kamparmok
                 for (int i = 0; i < numberOfIntervals; i++)
                 {
                     fResult_table[3, i].Value = Convert.ToDouble(fResult_table[2, i].Value) * CountOfCell;
-                    fResult_table[4, i].Value = Math.Round((Convert.ToDouble(fResult_table[1, i].Value) - Convert.ToDouble(fResult_table[3, i].Value)) * (Convert.ToDouble(fResult_table[1, i].Value) - Convert.ToDouble(fResult_table[3, i].Value)) / Convert.ToDouble(fResult_table[3, i].Value), 4);
+                    fResult_table[4, i].Value = Math.Round(
+                        (Convert.ToDouble(fResult_table[1, i].Value) - Convert.ToDouble(fResult_table[3, i].Value)) *
+                        (Convert.ToDouble(fResult_table[1, i].Value) - Convert.ToDouble(fResult_table[3, i].Value)) /
+                        Convert.ToDouble(fResult_table[3, i].Value), 4
+                    );
                 }
 
                 for (int i = 0; i < numberOfIntervals; i++)
@@ -334,10 +319,10 @@ namespace kamparmok
             {
                 fResult_table.Rows.Clear();
                 fResult_table.Columns.Clear();
-                Calculate_main();
-                double[] ss = new double[numberOfIntervals];
-                double[] sss = new double[numberOfIntervals];
-                double[] ssss = new double[numberOfIntervals];
+                CalculateMain();
+                double[] theorProbabilities = new double[numberOfIntervals];
+                double[] theorFrequencies = new double[numberOfIntervals];
+
                 fResult_table.Columns.Add("", "");//2
                 double P = 1 / Convert.ToDouble(numberOfIntervals);
                 for (int i = 0; i < numberOfIntervals; ++i)
@@ -462,7 +447,7 @@ namespace kamparmok
             {
             fResult_table.Rows.Clear();
             fResult_table.Columns.Clear();
-            Calculate_main();
+            CalculateMain();
             fResult_table.Columns.Add("", "Частоты"); //третий столбец для частот [2, i]
             fResult_table.Columns.Add("", "Середины интервалов"); //четвертый столбец для середин интервалов [3, i]
             double[] normDistr = new double[numberOfIntervals]; //нормальное распределение
@@ -565,7 +550,7 @@ namespace kamparmok
             {
                 fResult_table.Rows.Clear();
                 fResult_table.Columns.Clear();
-                Calculate_main();
+                CalculateMain();
                 if (fResult_table[0, 0].Value != null)
                 {
                     fResult_table.Columns.Add("", "Частоты"); //третий столбец для частот [2, i]
