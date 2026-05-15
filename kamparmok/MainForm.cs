@@ -158,6 +158,7 @@ namespace kamparmok
             {
                 fResult_table.Rows.Clear();
                 fResult_table.Columns.Clear();
+                chartIntervals.Series[0].Points.Clear();
 
                 _data.NumberOfIntervals = Convert.ToInt32(fCount_interval.Text);
                 double[] frequencies = _calc.BuildHistogram(_data);
