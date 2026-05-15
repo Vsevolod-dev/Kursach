@@ -1,6 +1,6 @@
 namespace kamparmok.Models
 {
-    class DataSet
+    public class DataSet
     {
         public double[,] Values { get; set; }
         public int RowCount { get; set; }
