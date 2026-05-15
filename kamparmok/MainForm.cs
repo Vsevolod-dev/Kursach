@@ -327,8 +327,8 @@ namespace kamparmok
                 double P = 1 / Convert.ToDouble(numberOfIntervals);
                 for (int i = 0; i < numberOfIntervals; ++i)
                 {
-                    ss[i] = Math.Round(P, 4);
-                    sss[i] = ss[i] * (count_all_column * count_all_rows);
+                    theorProbabilities[i] = Math.Round(P, 4);
+                    theorFrequencies[i] = theorProbabilities[i] * (count_all_column * count_all_rows);
                     int empiricalFreq = 0;
                     double left = Convert.ToDouble(fResult_table[0, i].Value);
                     double right = Convert.ToDouble(fResult_table[1, i].Value);
@@ -338,7 +338,7 @@ namespace kamparmok
                                 Convert.ToDouble(fInput_table[j, k].Value) <= right)
                                 empiricalFreq++;
                     fResult_table[2, i].Value = Math.Round(
-                        Math.Pow(empiricalFreq - sss[i], 2) / sss[i], 4);
+                        Math.Pow(empiricalFreq - theorFrequencies[i], 2) / theorFrequencies[i], 4);
                 }
                 for (int i = 0; i < numberOfIntervals; ++i)
                 {
