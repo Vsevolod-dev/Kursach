@@ -22,13 +22,16 @@ namespace kamparmok
         string[] all_rows; // все строки в файле
         int count_all_rows; // количество строк
         int count_all_column; // количество столбцов
-        //Таблица Пирсона
-        double[,] PirsonTable = new double[6, 10] {     { 6.6, 9.2, 11.3, 13.3, 15.1, 16.8, 18.5, 20.1, 21.7, 23.2 }, //0.01
-                                                        { 5.0, 7.4, 9.4, 11.1, 12.8, 14.4, 16.0, 17.5, 19.0, 20.5 }, //0.025
-                                                        { 3.8, 6.0, 7.8, 9.5, 11.1, 12.6, 14.1, 15.5, 16.9, 18.3 }, //0.05
-                                                        { 0.0039, 0.103, 0.352, 0.711, 1.15, 1.64, 2.17, 2.73, 3.33, 3.94 }, //0.095 
-                                                        { 0.00098, 0.051, 0.216, 0.484, 0.831, 1.24, 1.69, 2.18, 2.70, 3.25 }, //0.0975
-                                                        { 0.00016, 0.020, 0.115, 0.297, 0.554, 0.872, 1.24, 1.65, 2.09, 2.56 } }; //0.099
+
+        double[,] PirsonTable = new double[6, 10] {
+            { 6.6, 9.2, 11.3, 13.3, 15.1, 16.8, 18.5, 20.1, 21.7, 23.2 }, //0.01
+            { 5.0, 7.4, 9.4, 11.1, 12.8, 14.4, 16.0, 17.5, 19.0, 20.5 }, //0.025
+            { 3.8, 6.0, 7.8, 9.5, 11.1, 12.6, 14.1, 15.5, 16.9, 18.3 }, //0.05
+            { 0.0039, 0.103, 0.352, 0.711, 1.15, 1.64, 2.17, 2.73, 3.33, 3.94 }, //0.095 
+            { 0.00098, 0.051, 0.216, 0.484, 0.831, 1.24, 1.69, 2.18, 2.70, 3.25 }, //0.0975
+            { 0.00016, 0.020, 0.115, 0.297, 0.554, 0.872, 1.24, 1.65, 2.09, 2.56 }  //0.099
+        };
+
         double min, max; //минимум и максимум
         double rangeOfVariation; //размах вариации
         int numberOfIntervals; //количество интервалов
@@ -167,10 +170,12 @@ namespace kamparmok
 
             fResult_table.Columns.Add("", "Интервал"); //левый интервал [0, i]
             fResult_table.Columns.Add("", "Интервал"); //правый интервал [1, i]
-            for (int i = 0; i < numberOfIntervals; ++i) //рассчёт интервалов
+            
+            double intervalLeft = min;
+            for (int i = 0; i < numberOfIntervals; ++i)
             {
-                fResult_table.Rows.Add(min, Math.Round(min + step, 2));
-                min = Convert.ToDouble(fResult_table[1, i].Value);
+                fResult_table.Rows.Add(intervalLeft, Math.Round(intervalLeft + step, 2));
+                intervalLeft = Convert.ToDouble(fResult_table[1, i].Value);
             }
         }
 
@@ -194,6 +199,7 @@ namespace kamparmok
             try
             {
                 clear_table();
+                countOfRow = 0;
                 OpenFileDialog openFileDialog = new OpenFileDialog();
                 openFileDialog.Filter = ".CSV файлы (*.csv)|*.csv|All files(*.*)|*.*";
 
@@ -202,42 +208,40 @@ namespace kamparmok
                     file_name = openFileDialog.FileName;
                     this.Text = "Файл: " + file_name;
 
-                    FileStream file = new FileStream(file_name, FileMode.OpenOrCreate, FileAccess.Read); //переменная для чтения и записи
-
-                    StreamReader StreamReader = new StreamReader(file);
-                    string full_text = StreamReader.ReadToEnd();
-
-
-                    Regex reg = new Regex(";"); //разделитель между ячейками (регулярные выражения)
-                    MatchCollection count = reg.Matches(full_text); //поиск reg(;) в full_text и записывает их кол-во в переменную
-                    int columnReg = Convert.ToInt32(count.Count.ToString()); //перевод count в int'овый вариант
-                    if (columnReg == 0)
+                    using (FileStream file = new FileStream(file_name, FileMode.OpenOrCreate, FileAccess.Read)) //переменная для чтения и записи
+                    using (StreamReader StreamReader = new StreamReader(file))
                     {
-                        throw new Exception("Не удалось найти разделитель в файле");
-                    }
-                    all_rows = File.ReadAllLines(file_name);
-                    count_all_rows = all_rows.Length;
-                    count_all_column = columnReg / count_all_rows + 1;
+                        string full_text = StreamReader.ReadToEnd();
 
-                    // Создание стобцов     тут норм
-                    for (int i = 0; i < count_all_column; ++i)
-                    {
-                        fInput_table.Columns.Add("", "");
-                    }
-
-                    //построчное создание и заполнение строк с разделителями
-                    for (int i = 0; i < count_all_rows; ++i)
-                    {
-                        if (check_row(ref all_rows[i]))
+                        Regex reg = new Regex(";"); //разделитель между ячейками (регулярные выражения)
+                        MatchCollection count = reg.Matches(full_text); //поиск reg(;) в full_text и записывает их кол-во в переменную
+                        int columnReg = Convert.ToInt32(count.Count.ToString()); //перевод count в int'овый вариант
+                        if (columnReg == 0)
                         {
-                            fInput_table.Rows.Add(all_rows[i].Split(separator));
+                            throw new Exception("Не удалось найти разделитель в файле");
                         }
+                        all_rows = File.ReadAllLines(file_name);
+                        count_all_rows = all_rows.Length;
+                        count_all_column = columnReg / count_all_rows + 1;
+
+                        // Создание стобцов     тут норм
+                        for (int i = 0; i < count_all_column; ++i)
+                        {
+                            fInput_table.Columns.Add("", "");
+                        }
+
+                        //построчное создание и заполнение строк с разделителями
+                        for (int i = 0; i < count_all_rows; ++i)
+                        {
+                            if (check_row(ref all_rows[i]))
+                            {
+                                fInput_table.Rows.Add(all_rows[i].Split(separator));
+                            }
+                        }
+
+                        count_all_rows = all_rows.Length - countOfRow;
+                        //count_all_column = columnReg / count_all_rows + 1;
                     }
-
-                    count_all_rows = all_rows.Length - countOfRow;
-                    //count_all_column = columnReg / count_all_rows + 1;
-
-                    StreamReader.Close();
                 }
                 openFileDialog.Dispose();
             }
@@ -319,7 +323,7 @@ namespace kamparmok
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Произошла ошибка при рассчетах \n");
+                MessageBox.Show("Произошла ошибка при рассчетах \n" + ex.Message);
             }
         }
 
@@ -340,12 +344,20 @@ namespace kamparmok
                 {
                     ss[i] = Math.Round(P, 4);
                     sss[i] = ss[i] * (count_all_column * count_all_rows);
-                    fResult_table[2,i].Value = Math.Round((Convert.ToDouble(fResult_table[1, i].Value) - sss[i])
-                    * (Convert.ToDouble(fResult_table[1, i].Value) - sss[i]) / sss[i], 4);
+                    int empiricalFreq = 0;
+                    double left = Convert.ToDouble(fResult_table[0, i].Value);
+                    double right = Convert.ToDouble(fResult_table[1, i].Value);
+                    for (int k = 0; k < count_all_rows; ++k)
+                        for (int j = 0; j < count_all_column; ++j)
+                            if (Convert.ToDouble(fInput_table[j, k].Value) >= left &&
+                                Convert.ToDouble(fInput_table[j, k].Value) <= right)
+                                empiricalFreq++;
+                    fResult_table[2, i].Value = Math.Round(
+                        Math.Pow(empiricalFreq - sss[i], 2) / sss[i], 4);
                 }
                 for (int i = 0; i < numberOfIntervals; ++i)
                 {
-                    Xemp += Xemp + Convert.ToDouble(fResult_table[4, i].Value);
+                    Xemp += Convert.ToDouble(fResult_table[2, i].Value);
                 }
                 double Xtheor = 0;
                 int indexAlpha = checkedListBoxAlpha.SelectedIndex; //берёт индекс последнего нажатого варианта из листа
@@ -365,7 +377,7 @@ namespace kamparmok
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Произошла ошибка при рассчетах \n");
+                MessageBox.Show("Произошла ошибка при рассчетах \n" + ex.Message);
             }
 
         }
@@ -497,7 +509,7 @@ namespace kamparmok
             for (int i = 0; i < numberOfIntervals; ++i) //расчет норм расп
             {
                 normDistr[i] = (1 / (Math.Sqrt(2 * 3.14159265) * stdDev)) *
-                    Math.Pow(2.71828, (-Math.Pow(middleIntervals[i] - stdDev, 2)) / (2 * Math.Pow(stdDev, 2))); //формула норм распределения
+                    Math.Pow(2.71828, (-Math.Pow(middleIntervals[i] - middleValue, 2)) / (2 * Math.Pow(stdDev, 2))); //формула норм распределения
                 theorFrequencies[i] = normDistr[i] * (count_all_column * count_all_rows) * step; //нахождение теоретической частоты
                 fResult_table[5, i].Value = theorFrequencies[i];
                 sumTheorFrequencies += theorFrequencies[i]; //сумма теоретической частоты
@@ -542,15 +554,15 @@ namespace kamparmok
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Произошла ошибка при рассчетах \n");
+                MessageBox.Show("Произошла ошибка при рассчетах \n" + ex.Message);
             }
         }
 
         //построение графика
         private void buttonChart_Click_1(object sender, EventArgs e)
         {
-            //try
-            //{
+            try
+            {
                 fResult_table.Rows.Clear();
                 fResult_table.Columns.Clear();
                 Calculate_main();
@@ -570,18 +582,18 @@ namespace kamparmok
                         for (int k = 0; k < count_all_rows; ++k)
                         {
                             for (int j = 0; j < count_all_column; ++j)
-                            {   //проверяем по каждому символу входит ли в наш диапозон
+                            {
                                 if (Convert.ToDouble(fInput_table[j, k].Value) >= leftBorder && Convert.ToDouble(fInput_table[j, k].Value) <= rightBorder)
                                 {
                                     frequencyCount++;
                                     frequencySum++;
                                 }
                             }
-                            middleIntervals[i] = (rightBorder + leftBorder) / 2; //рассчёт середин
-                            fResult_table[3, i].Value = middleIntervals[i]; //вывод середин в таблицу
-                            frequency[i] = frequencyCount; // рассчёт эмперических частот
-                            fResult_table[2, i].Value = frequency[i]; //вывод
                         }
+                        middleIntervals[i] = (rightBorder + leftBorder) / 2;
+                        fResult_table[3, i].Value = middleIntervals[i];
+                        frequency[i] = frequencyCount;
+                        fResult_table[2, i].Value = frequency[i];
                     }
 
                     for (int i = 0; i < numberOfIntervals; ++i)
@@ -594,11 +606,11 @@ namespace kamparmok
                 rightBorder = 0; //границы интервалов
                 frequencyCount = 0; //счётчик частот
                 frequencySum = 0; //сумма частот
-            //}
-            //catch (Exception ex)
-            //{
-            //    MessageBox.Show("Произошла ошибка при рассчетах \n");
-            //}
+            }
+            catch (Exception ex)
+            {
+               MessageBox.Show("Произошла ошибка при рассчетах \n" + ex.Message);
+            }
         }
     }
 }
