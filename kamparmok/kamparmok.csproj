@@ -58,6 +58,7 @@
     <Compile Include="Models\DataSet.cs" />
     <Compile Include="Services\CalculationResult.cs" />
     <Compile Include="Services\CsvReader.cs" />
+    <Compile Include="Services\StatisticsCalculator.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="MainForm.resx">
       <DependentUpon>MainForm.cs</DependentUpon>
